@@ -1,0 +1,15 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Athena • Ancient Athens</title>
+<link rel=stylesheet href=style.css>
+<body>
+<div id=world></div>
+<div id=cover></div>
+<header><button id=home><svg width="34" height="34" viewBox="0 0 36 36" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 12L18 4 34 12ZM5 16H31M4 30H32M1 34H35M8 16V27M15 16V27M21 16V27M28 16V27"/></svg> ATHENA</button><div class=wallet><button class=glass id=score title="Points and progress">0 pts</button><button class=glass id=journal>▤　Field notes　<span id=count>0 / 6</span></button></div></header><output id=reward aria-live=polite></output>
+<main id=intro><small>◆　 ATTICA　 /　 432 BCE</small><h1>Ancient<br><i>Athens</i></h1><p>Walk from the Parthenon to the markets of the Agora. Discover everyday life in ancient Athens.</p><button class=gold id=start>Begin the walk　 ⟶</button> <button class=glass id=market>Enter the Agora</button></main>
+<section id=hud hidden>
+<div id=tip>Drag to look　·　WASD to walk　·　Click to inspect</div>
+<button class=glass id=route>Explore</button><div id=district></div><div id=label></div>
+<button id=overhear hidden></button><div id=pad><button data-k=w>↑</button><br><button data-k=a>←</button><button data-k=s>↓</button><button data-k=d>→</button></div>
+<nav><button id=view>◇　Aerial view</button><button id=next>Next stop　→</button></nav>
+</section>
+<aside hidden id=panel></aside>
+<script type=module src=app.js></script></body></html>
