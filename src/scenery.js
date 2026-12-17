@@ -10,11 +10,5 @@ export function scenery(scene,market){
  #include <colorspace_fragment>
  }`}))
  back.position.set(10,10,-147);scene.add(back)
- // Soft atmospheric glare, kept in world space above the market.
- const glow=new T.Sprite(new T.SpriteMaterial({map:halo(),blending:T.AdditiveBlending,depthWrite:false,opacity:.84}))
- glow.position.set(7.92,-5.15,-75.95);glow.scale.setScalar(6.2);scene.add(glow)
-}
-function halo(){
- const c=document.createElement('canvas');c.width=c.height=256;let x=c.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128)
- g.addColorStop(0,'#fff3b4');g.addColorStop(.16,'#ffb4599a');g.addColorStop(.54,'#ff93352d');g.addColorStop(1,'#ff891000');x.fillStyle=g;x.fillRect(0,0,256,256);return new T.CanvasTexture(c)
+ // The backdrop stays distant. Sun shafts are depth-tested in the light pass.
 }

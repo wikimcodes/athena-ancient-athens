@@ -2,18 +2,20 @@ import * as T from './three.module.js'
 import {height} from './city.js'
 const loader=new T.TextureLoader()
 const load=async path=>{const t=await loader.loadAsync(path);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
-export const assets=Promise.all([load('maps.png'),load('people.png'),load('back.png'),load('olive.png'),load('market.png'),fetch('visibility.bin').then(r=>r.arrayBuffer()).then(buf=>{
+export const assets=Promise.all([load('maps.webp'),load('people.webp'),load('back.webp'),load('olive.webp'),load('market.webp'),fetch('visibility.bin').then(r=>r.arrayBuffer()).then(buf=>{
  const t=new T.DataTexture(new Uint8Array(buf),640,448,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t
-})])
-export function surfaces(parts,map,market,ao){
+}),load('faces.webp'),load('pottery.webp')])
+export function surfaces(parts,map,market,ao,decoration){
  for(const m of parts){
  const ground=['Floor','Road','Market'].includes(m.name),stall=['Pots','Fruit','Cloth','Bread'].includes(m.name)
  const key=m.userData.kit||''
+ if(key==='krater'){m.material.roughness=.23;m.material.metalness=.055}
+ if(key==='awning')m.material.roughness=.96
  m.material.customProgramCacheKey=()=> 'atlas'+ground+stall+key
  m.material.onBeforeCompile=s=>{
- s.uniforms.occlusion={value:ao};s.uniforms.atlas={value:map};s.uniforms.art={value:market}
- s.vertexShader='varying vec3 localP;varying vec3 wp;varying vec3 wn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalP=position;wp=(modelMatrix*vec4(position,1.)).xyz;wn=mat3(modelMatrix)*normal;')
- s.fragmentShader='uniform sampler2D occlusion;varying vec3 localP;uniform sampler2D art;uniform sampler2D atlas;varying vec3 wp;varying vec3 wn;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ s.uniforms.decoration={value:decoration};s.uniforms.occlusion={value:ao};s.uniforms.atlas={value:map};s.uniforms.art={value:market}
+ s.vertexShader='varying float modelShift;varying vec3 localP;varying vec3 wp;varying vec3 wn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmodelShift=(modelMatrix[3].x-11.61)/.55+.5;localP=position;wp=(modelMatrix*vec4(position,1.)).xyz;wn=mat3(modelMatrix)*normal;')
+ s.fragmentShader='uniform sampler2D decoration;uniform sampler2D occlusion;varying float modelShift;varying vec3 localP;uniform sampler2D art;uniform sampler2D atlas;varying vec3 wp;varying vec3 wn;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  vec3 N=abs(normalize(wn));
  vec2 plane=N.y>.7?wp.xz:vec2(N.x>N.z?wp.z:wp.x,wp.y);
  bool road=${ground?'true':'false'} && N.y>.88 && wp.y<=.018;
@@ -24,12 +26,23 @@ export function surfaces(parts,map,market,ao){
  vec2 f=abs(mod(u,2.)-1.);
  vec3 tex=textureGrad(atlas,corner+.009+.482*f,dFdx(u)*.482,dFdy(u)*.482).rgb;
  float gray=dot(tex,vec3(.29,.57,.14));
- diffuseColor.rgb*=road?mix(vec3(gray),tex,.35)*1.62:wood?tex*3.2:cloth?vec3(gray)*1.9:vec3(.22+gray*1.31);
+ float patina=texture2D(atlas,vec2(.508)+.48*abs(mod(plane*.17,2.)-1.)).g;
+ float grain=sin(plane.x*510.)*sin(plane.y*474.)*(1.-smoothstep(.001,.007,length(fwidth(plane))));
+ gray*=.86+.26*patina;
+ if(cloth)gray*=1.+grain*.15;
+ if(road)gray*=.88+.21*smoothstep(.08,.62,gray);
+ diffuseColor.rgb*=road?mix(vec3(gray),tex,.32)*1.86:wood?tex*3.2:cloth?vec3(gray)*1.9:vec3(.22+gray*1.43);
  ${key==='krater'?`
  float angle=atan(localP.x,localP.z);
- if(localP.y>.25 && localP.y<.655){
- vec2 pottery=vec2(.957+.037*sin(angle*1.95),.345+.22*(localP.y-.25)/.405);
- diffuseColor.rgb=texture2D(art,pottery).rgb*1.17;
+ float axis=mod(floor(modelShift),3.);
+ vec2 region=axis<.5?vec2(.556,.436):axis<1.5?vec2(.276,.267):vec2(.005,.26);
+ if(localP.y>.254 && localP.y<.655 && length(localP.xz)<.259){
+  float s=angle*.159155+.48+axis*.16;
+  vec2 pottery=vec2(fract(s),region.x+region.y*(localP.y-.254)/.401);
+  vec3 glaze=textureGrad(decoration,pottery,vec2(dFdx(s),dFdx(pottery.y)),vec2(dFdy(s),dFdy(pottery.y))).rgb;
+  diffuseColor.rgb=vec3(.018,.009,.006)+glaze*vec3(1.12,1.02,.92);
+ }else if(localP.y>.7&&localP.y<.755&&length(localP.xz)<.18){
+  diffuseColor.rgb=texture2D(decoration,vec2(fract(angle*.48+.5),.93+.037*(localP.y-.7)/.055)).rgb;
  }`:''}
  ${key==='gallery'?`
  if(localP.y>3.864&&localP.y<4.285&&localP.z>.305){
@@ -46,11 +59,14 @@ export function surfaces(parts,map,market,ao){
  if(!road&&N.y<.8)diffuseColor.rgb*=mix(.55,1.,base);
  `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  ${key==='awning'?'if(localP.y>1.85){totalEmissiveRadiance+=gray*(wp.x<10.?vec3(.83,.37,.045):vec3(.32,.24,.145));}':''}
+ `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+ if(road)roughnessFactor=clamp(.77-.28*gray+.17*(1.-patina),.47,.92);
+ if(wood)roughnessFactor=.66;
  `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);
  vec3 R1=cross(dy,normal),R2=cross(normal,dx);
  float det=dot(dx,R1);
- normal=normalize(normal+sign(det)*min(.0035,.16*length(dx))*(dFdx(gray)*R1+dFdy(gray)*R2)/max(abs(det),.00000001));`)
+ normal=normalize(normal+sign(det)*min(road?.018:cloth?.006:.009,.74*length(dx))*(dFdx(gray)*R1+dFdy(gray)*R2)/max(abs(det),.00000001));`)
  }
  }
 }

@@ -14,7 +14,7 @@ export function architecture(scene,parts){
  if(key==='awning')for(let [n,x,z] of [['Fruit',6.85,-73],['Pots',13.15,-73],['Cloth',5,-82],['Bread',15,-82]])place(x,-8,z,0,n)
  if(key==='gallery')for(let j=0;j<10;j++)place(16.8,-8,-75.2-j*2,-Math.PI/2,'Stoa')
  if(key==='figs')for(let i=0;i<5;i++)place(5.79+i*.742,-7.19,-72.15,0,'Fruit',.93)
- if(key==='krater')for(let i=0;i<6;i++)place(11.61+i*.55,-7.19,-72.24,0,'Pots',[.55,1.18,.75,1.07,.91,.75][i])
+ if(key==='krater')for(let i=0;i<6;i++)if(i!==2)place(11.61+i*.55,-7.19,-72.24,0,'Pots',[.55,1.18,.75,1.07,.91,.75][i])
  if(key==='relief')for(let s of [-1,1])place(0,5.96,s*13.43,s<0?Math.PI:0,'Pediment')
  if(key.startsWith('house')){
  let k=+key.at(-1)
@@ -31,12 +31,12 @@ const noise=`
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 float fb(vec2 p){return noise2(p)*.5+noise2(p*2.1)*.25+noise2(p*4.3)*.125+noise2(p*9.2)*.0625+noise2(p*18.5)*.03125;}`
-export function dusk(scene){
- const sky=new T.Mesh(new T.SphereGeometry(380,40,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:noise+`
- varying vec3 v;
+export function dusk(scene,direction){
+ const sky=new T.Mesh(new T.SphereGeometry(380,40,32),new T.ShaderMaterial({uniforms:{solar:{value:direction}},side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:noise+`
+ uniform vec3 solar;varying vec3 v;
  void main(){
  vec3 d=normalize(v);float h=max(d.y,.001);
- float sun=max(0.,dot(d,normalize(vec3(-.43,.28,-1.))));
+ float sun=max(0.,dot(d,normalize(solar)));
  vec3 col=mix(vec3(1.,.84,.63),vec3(.33,.47,.65),smoothstep(.0,.63,pow(h,.77)));
  vec2 uv=d.xz/(h+.06)*vec2(1.3,2.7);
  float f=fb(uv+fb(uv*1.7)*.83);

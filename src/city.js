@@ -76,7 +76,7 @@ export function city(scene,parts,rand){
  box('Stoa',10,-8,-100,32,3.7,.4,ivory,true)
  for(let i=0;i<8;i++){
  let x=-4+i*4;box('Stoa',x,-7.25,-99.75,3.68,2.45,.12,blue)
- for(let j=0;j<5;j++){let a=x-1.34+j*.67;ball('Stoa',a,-6.18,-99.62,.29,.29,.04,clay);ball('Stoa',a,-5.73,-99.62,.13,.15,.04,gold);box('Stoa',a+.24,-6.7,-99.62,.028,1.55,.05,gold)}
+ for(let h of [-7.21,-4.84])box('Stoa',x,h,-99.668,3.64,.038,.035,gold)
  }
  for(let [n,x,z,c] of [['Fruit',6.85,-73,clay],['Pots',13.15,-73,blue],['Cloth',5,-82,blue],['Bread',15,-82,clay]]){
  for(let i of [-1,1])for(let j of [-1,1]){box(n,x+(j===1&&z===-73?1.03:1.9)*i,-8,z+1.42*j,.09,2.55,.09,wood,true)}
@@ -94,7 +94,7 @@ export function city(scene,parts,rand){
  box('Fountain',-8,-8,-80,8,3,.3,stone,true)
  box('Fountain',-8,-8,-79,6,.56,1.55,ivory,true)
  box('Fountain',-8,-7.43,-79,5.75,.03,1.3,0x4babb7)
- for(let x of [-10,-8,-6]){ball('Fountain',x,-6.5,-79.7,.24,.24,.27,gold);cyl('Fountain',x,-7.4,-79.47,.05,.9,0x92d4e3)}
+ for(let x of [-10,-8,-6]){ball('Fountain',x,-6.5,-79.7,.24,.24,.27,gold);cyl('Fountain',x,-7.4,-79.47,.018,.9,0x92d4e3)}
  for(let i=0;i<3;i++)jar('Fountain',-11+i*.55,-8,-77,1)
  for(let x of [22,33])box('Home',x,-8,-81,.32,3,13,ivory,true)
  box('Home',27.5,-8,-87.5,11,3,.34,stone,true)
