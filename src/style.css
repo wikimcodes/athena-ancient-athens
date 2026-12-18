@@ -131,3 +131,29 @@ aside .story{display:grid;gap:7px;text-align:left;width:100%;border-top:1px soli
  #guide small{font-size:8px}
 }
 #intro button:disabled{opacity:.8;cursor:wait}
+
+/* Sound controls stay independent of the quest and inspection panels. */
+header:has(#mix:not([hidden])){z-index:12}
+.wallet #sound{display:grid;place-items:center;padding:0;width:43px;height:43px;flex-shrink:0}
+#sound[data-quiet=yes] .waves,#sound[data-quiet=no] .silent{display:none}
+#sound[aria-expanded=true]{border-color:var(--brass);background:#241c14}
+#mix{position:absolute;right:0;top:calc(100% + 10px);background:linear-gradient(150deg,#30281f,#191615);border:1px solid var(--edge);box-shadow:0 10px 40px #1d10095c;padding:18px 21px 16px;width:min(310px,90vw);border-radius:20px;pointer-events:auto;color:var(--paper);max-height:calc(100dvh - 92px);overflow:auto}
+#mix div,#mix label{display:flex;align-items:center;justify-content:space-between}
+#mix strong{font:25px Georgia,serif}
+#mix #mute{font:600 13px Arial;padding:9px 16px;border-radius:32px;border:1px solid var(--edge);background:#fff1;color:var(--brass)}
+#mix #mute[aria-pressed=true]{color:var(--ink);background:var(--brass)}
+#mix label,#mix p{font:14px/1.3 Arial;margin:13px 0 0}
+#mix output{color:var(--brass);font-variant-numeric:tabular-nums}
+#mix input{accent-color:var(--brass);width:100%;margin:1px 0 0;height:26px;cursor:pointer}
+#mix p{font-size:13px;color:#ffebca}
+@media(max-width:740px){
+ .wallet #sound{width:39px;height:39px}
+ .wallet #journal,.wallet #score{padding:9px 10px}
+}
+@media(max-width:380px){
+ #home{font-size:11px;letter-spacing:1px;gap:3px}
+ #home svg{width:22px}
+ .wallet #journal,.wallet #score{padding:9px 7px}
+ .wallet{gap:3px}
+}
+@media(max-width:740px){body:has(#mix:not([hidden])) #tools{visibility:hidden}}

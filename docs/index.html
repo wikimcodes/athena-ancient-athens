@@ -1,9 +1,20 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Athena • Ancient Athens</title>
-<link rel=stylesheet href=style.css?v=012c337c92>
+<link rel=stylesheet href=style.css?v=cf7f163b3b>
 <body>
 <div id=world></div>
 <div id=cover></div>
-<header><button id=home><svg width="34" height="34" viewBox="0 0 36 36" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 12L18 4 34 12ZM5 16H31M4 30H32M1 34H35M8 16V27M15 16V27M21 16V27M28 16V27"/></svg> ATHENA</button><div class=wallet><button class=glass id=score title="Points and progress">0 pts</button><button class=glass id=journal aria-label="Field notes"><span class=journal-name>Field notes　</span><span id=count>0 / 31</span></button></div></header><output id=reward aria-live=polite></output>
+<header><button id=home><svg width="34" height="34" viewBox="0 0 36 36" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 12L18 4 34 12ZM5 16H31M4 30H32M1 34H35M8 16V27M15 16V27M21 16V27M28 16V27"/></svg> ATHENA</button><div class=wallet>
+<button class=glass id=sound aria-label="Sound settings" aria-controls=mix aria-expanded=false data-quiet=yes>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class=waves d="M15.5 8.5q3.2 3.5 0 7M18.5 5.5q6.2 6.5 0 13"/><path class=silent d="m16 10 5 5m0-5-5 5"/></svg></button>
+<section id=mix aria-label="Sound settings" hidden>
+<div><strong>Sound</strong><button id=mute aria-pressed=false>Mute</button></div>
+<label for=effects>World &amp; effects <output id=effects-level></output></label>
+<input type=range min=0 max=100 id=effects>
+<label for=music>Music <output id=music-level></output></label>
+<input type=range min=0 max=100 id=music>
+<p id=audio-status role=status hidden></p>
+</section>
+<button class=glass id=score title="Points and progress">0 pts</button><button class=glass id=journal aria-label="Field notes"><span class=journal-name>Field notes　</span><span id=count>0 / 31</span></button></div></header><output id=reward aria-live=polite></output>
 <main id=intro><small>◆　 ATTICA　 /　 432 BCE</small><h1>Ancient<br><i>Athens</i></h1><p>Walk from the Parthenon to the markets of the Agora. Discover everyday life in ancient Athens.</p><button class=gold id=start>Begin the walk　 ⟶</button> <button class=glass id=market>Enter the Agora</button></main>
 <section id=hud hidden>
 <div id=tip>Drag to look　·　WASD to walk　·　Click to inspect</div>
@@ -13,4 +24,4 @@
 <nav><button id=view>◇　Aerial view</button><button id=next>Next stop　→</button></nav>
 </section>
 <aside hidden id=panel></aside>
-<script type=module src=app.js?v=e5e35701cf></script></body></html>
+<script type=module src=app.js?v=e74ea7ba3e></script></body></html>

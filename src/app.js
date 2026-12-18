@@ -1,3 +1,4 @@
+import {soundscape} from './sound.js'
 import {state,demo} from './session.js'
 import {quests,progress,select,record,completed,earned,goal,bonus} from './quests.js'
 import {details} from './details.js'
@@ -32,6 +33,7 @@ function count(){
  $('score').textContent='✦  '+points+' pts'
 }
 function reward(amount,title){
+ sound.reward(amount)
  count()
  const toast=$('reward'),{points,max}=totals()
  clearTimeout(rewardTimer)
@@ -103,6 +105,7 @@ $('journal').onclick=()=>{
  panel.querySelectorAll('.row').forEach((b,i)=>b.onclick=()=>inspect(names[i],false))
 }
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.04,450),renderer=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance"})
+const sound=soundscape(cam,state)
 const canvas=renderer.domElement
 $('world').append(canvas)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -233,6 +236,7 @@ guide.onclick=()=>{
 }
 function questEvent(event){
  if(!record(event))return
+ if(event==='fill')sound.fill()
  updateGuide()
  const q=quests[progress.selected],step=goal()
  panel.querySelector('.task-action')?.remove()
@@ -278,7 +282,8 @@ updateRoute()
 function mode(a){air=a;fadeTip();$('view').textContent=a?'↓　Walk':'◇　Aerial view';$('pad').hidden=a;$('tip').textContent=a?'Drag to orbit　·　Scroll to zoom':'Drag to look　·　WASD to walk　·　Click to inspect　·　H hides controls';clearHot();close();updateRoute()}
 $('view').onclick=()=>mode(!air)
 $('next').onclick=()=>travel((stop+1)%stops.length)
-async function enter(index){
+async function enter(index,fromInput=true){
+ sound.enter(fromInput)
  const btn=index===5?$('market'):$('start'),title=btn.textContent
  $('start').disabled=$('market').disabled=true
  btn.textContent='Entering Athens…'
@@ -289,6 +294,7 @@ async function enter(index){
   $('cover').style.cssText='opacity:0;pointer-events:none'
   btn.textContent=title
  }catch(err){
+  sound.leave()
   console.error(err)
   btn.textContent='Reload Athens'
   btn.onclick=()=>location.reload()
@@ -298,7 +304,7 @@ async function enter(index){
 }
 $('market').onclick=()=>enter(5)
 $('start').onclick=()=>enter(0)
-$('home').onclick=()=>{active=false;document.body.classList.remove("clear-view");close();$('intro').hidden=false;$('hud').hidden=true;$('cover').style.cssText=''}
+$('home').onclick=()=>{sound.leave();active=false;document.body.classList.remove("clear-view");close();$('intro').hidden=false;$('hud').hidden=true;$('cover').style.cssText=''}
 // A continuous pick surface spans the jars, including the small gaps.
 const potsBox=new T.Box3(new T.Vector3(11.46,-7.21,-72.51),new T.Vector3(14.61,-6.25,-71.96))
 const hitPoint=new T.Vector3()
@@ -338,7 +344,7 @@ canvas.onpointerup=e=>{if(drag&&drag[2]<6){pick(e);if(hot)inspect(hot.name);else
 canvas.onpointerleave=clearHot
 canvas.onpointercancel=()=>drag=null
 canvas.onwheel=e=>{if(air)dist=T.MathUtils.clamp(dist+e.deltaY*.025,23,58);clearHot()}
-onkeydown=e=>{if(active&&!e.repeat&&e.key.toLowerCase()==='h')document.body.classList.toggle('clear-view');keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){close();clearHot()}}
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(active&&!e.repeat&&e.key.toLowerCase()==='h')document.body.classList.toggle('clear-view');keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){close();clearHot()}}
 onkeyup=e=>keys[e.key.toLowerCase()]=false
 onblur=()=>{for(let k in keys)keys[k]=false}
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true};b.onlostpointercapture=()=>keys[b.dataset.k]=false})
@@ -372,10 +378,11 @@ function frame(t){
  if(valid(pos.x,pos.z+v.z))pos.z+=v.z}
  pos.y=height(pos.z)+1.05+.405*T.MathUtils.smoothstep(-pos.z,60,69);updateRoute();cam.position.copy(pos);cam.rotation.set(pitch,yaw,0,'YXZ')
  }
+ sound.update(pos,air,!panel.hidden)
  light.update(pos,air)
  sky.position.copy(cam.position);const focus=air?null:conversations.find(c=>Math.hypot(c.x-pos.x,c.z-pos.z)<4.7)
  animateDetails(t*.001);crowd(t*.001,cam,dialogue,focus);draw();caption(t*.001);guideDirection()
 }
 requestAnimationFrame(frame)
 
-if(demo)enter(5)
+if(demo)enter(5,false)

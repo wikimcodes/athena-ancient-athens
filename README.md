@@ -28,11 +28,17 @@ Find 31 discoveries, follow three conversations, solve five challenges and finis
 
 The route compresses real distances. Building details, dialogue, characters and colours are illustrative. Historical references include the [Acropolis Museum](https://www.theacropolismuseum.gr/en/parthenon-gallery/sculptural-decoration) and [Agora excavations](https://www.agathe.gr/).
 
+## Listening to Athens
+
+In the guided demo, click, tap or use the movement keys to start sound. Open the speaker beside the score to adjust **World & effects** and **Music** separately. Press **M** to mute or unmute. The regular game remembers sound settings locally. The guided demo starts fresh.
+
+Turn beside the fountain to hear the water move between your headphones. At the workshop, listen for the potter’s wheel. Music and ambience pause when you leave the walk or hide the tab. See [sound design and credits](SOUND-CREDITS.md).
+
 ## Development
 
 Run `python3 -m http.server 8080 -d docs` and open http://localhost:8080. GitHub Pages serves the prebuilt `docs` directory from `main`.
 
-Run `npm run build -- --offline` for two standalone copies. Open `Athena.html` for the regular game or `Athena-Demo.html` for the guided demo. Both include the meshes, textures and JavaScript.
+Run `npm run build -- --offline` for two standalone copies. Open `Athena.html` for the regular game or `Athena-Demo.html` for the guided demo. Both include the meshes, textures, audio and JavaScript.
 
 The `src` directory contains the game, textures, exported Blender meshes, skeletal poses and baked visibility data. To rebuild, run `npm ci` followed by `npm run build`. Three.js is distributed under the MIT license in THREE-LICENSE.txt.
 
