@@ -1,5 +1,5 @@
 // A presenter can rehearse or restart the demo without touching a visitor's save.
-export const demo=new URLSearchParams(location.search).get('demo')==='1'
+export const demo=window.athenaDemo===true||new URLSearchParams(location.search).get('demo')==='1'
 function storage(){
  if(!demo)try{
   const store=window.localStorage

@@ -159,7 +159,7 @@ city(scene,parts,rand);Object.assign(notes,discoveries);names.splice(0,names.len
 conversations.forEach((c,i)=>notes['Chat'+i]=['Hear the conversation · '+c.title])
 architecture(scene,parts)
 let crowd,animateDetails
-const ready=Promise.all([load(),assets]).then(([, [map,front,back,tree,market,ao,portraits,decoration]])=>{leaves(scene,parts,tree,rand,groves);surfaces(parts,map,market,ao,decoration);scenery(scene,market);animateDetails=details(scene,parts,decoration);crowd=citizens(scene,parts,front,back,routes,rand,portraits)})
+const ready=Promise.all([load(),assets]).then(([, [map,tree,market,ao,castData,decoration]])=>{leaves(scene,parts,tree,rand,groves);surfaces(parts,map,market,ao,decoration);scenery(scene,market);animateDetails=details(scene,parts,decoration);crowd=citizens(scene,parts,routes,rand,castData)})
 let active=false,air=false,yaw=.37,pitch=.24,dist=35,drag=null,hot=null,stop=0
 const pos=new T.Vector3(7.7,1.05,20),keys={},label=$('label')
 const stops=[

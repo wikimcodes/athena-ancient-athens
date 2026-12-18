@@ -2,104 +2,30 @@ import {marketJobs,chatResidents,conversations} from './trades.js'
 import * as T from './three.module.js'
 import rig from './rig.json'
 import {height} from './city.js'
-const {models,names,parents,bind,frames}=rig
-const geo=models.map(({p,f,j,w,uv,tag})=>{
- let g=new T.BufferGeometry()
- g.setIndex(f)
- for(let [n,v,l] of [['position',p.flat(),3],['uv',uv.flat(),2],['skinWeight',w,4],['region',tag,1]])g.setAttribute(n,new T.Float32BufferAttribute(v,l))
- g.setAttribute('skinIndex',new T.Uint16BufferAttribute(j,4));g.computeVertexNormals()
- return g
-})
+import {decodeCast} from './cast.js'
+import {costume} from './costume.js'
+const {names,parents,bind,frames}=rig
 const tmp=new T.Quaternion(),v=new T.Vector3()
 function set(b,arr){b.position.fromArray(arr);b.quaternion.fromArray(arr,3)}
-// UVs in the head mesh are relative to one portrait, eyes at 59% and lips at 30%.
-const complexion=[0xbb7956,0xc78861,0xc08c68,0xa86845,0xd49973,0xb87753,0xc28e6e,0xb37353]
-const hairColour=[0x34221b,0x291c16,0x807369,0x55301c,0x3a261b,0x593222,0x736458,0x241813]
 const roles={Myrto:5,Thaleia:7,Damon:0,Kleio:4,Nikon:2,Theron:0,Philon:3,Simos:1,Doris:6,Melitta:5}
-function cast(body,root,k,front,back,tone,id,face,portraits){
+function cast(body,root,face,tone,wrap){
  const bones=names.map(n=>{let b=new T.Bone();b.name=n;return b})
  bones.forEach((b,i)=>{set(b,bind[i]);(i===0?body:bones[parents[i]]).add(b)})
  body.updateMatrixWorld(true)
- body.bind(new T.Skeleton(bones));body.frustumCulled=false
- const mat=body.material
- const wind=body.userData.wind={value:new T.Vector3()},speech=body.userData.speech={value:0}
- const brow=body.userData.blink={value:0}
- mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{speech,wind,blink:brow,rearMap:{value:back},faces:{value:portraits},
-    tint:{value:new T.Color(tone)},hair:{value:new T.Color(hairColour[face])},skin:{value:new T.Color(complexion[face])},
-    portrait:{value:new T.Vector3(face%4,face<4?1:0,[1.04,.96,1.07,1,.93,1,.96,.97][face])}})
-  s.vertexShader='uniform float speech;uniform vec3 wind,portrait;attribute float region;varying float part;varying vec3 restP;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   part=region;restP=position;
-   if(region>3.5&&region<5.5){
-    if(region>4.5){
-     transformed.xy*=1.01+.03*step(.99,portrait.z);
-     transformed.z+=.007*sin(position.x*130.+position.y*173.)+.004*(portrait.z-1.)*12.;
-    }
-    transformed.x*=portrait.z;
-    if(region<4.5&&position.y<-.05){
-     transformed.z-=speech*.006*(1.-smoothstep(1.514,1.542,position.z));
-    }
-   }`)
-  s.vertexShader=s.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
-   if((region<1.5||region>5.5)&&position.z<1.04){
-    float hem=pow(clamp((1.04-position.z)*1.62,0.,1.),1.55);
-    float side=sin(atan(position.x,position.y)*5.+position.z*4.);
-    float delayed=wind.y-(1.-position.z)*1.72;
-    float billow=.009*sin(wind.x*2.2+position.z*5.+side)+.01*sin(delayed-position.z*4.);
-    transformed.y+=hem*(billow+wind.z*(.047*cos(delayed)*tanh(position.x*11.)+.012));
-    transformed.x+=hem*(.009*sin(wind.x*1.53-position.z*6.)+.014*side*wind.z);
-    transformed.z+=hem*(.006*sin(wind.x*2.5+side+position.x*14.)+.019*wind.z*sin(delayed+side));
-   }`)
-  s.fragmentShader='uniform sampler2D rearMap,faces;varying float part;varying vec3 restP;uniform vec3 tint,skin,hair,portrait;uniform float blink,speech;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-   vec3 base;
-   if(part<1.5){
-    vec2 clothUV=vMapUv;
-    float mid=floor(vMapUv.x*3.)/3.+.166667;
-    float width=.072+.019*smoothstep(.91,1.19,restP.z);
-    float du=clothUV.x-mid;
-    // Fold side seams back into linen so the photographed arms stay off the skirt.
-    clothUV.x=mid+sign(du)*(width-abs(abs(du)-width));
-    clothUV.y=min(.766,clothUV.y);
-    vec4 pigment=part>.5?texture2D(rearMap,clothUV):texture2D(map,clothUV);
-    base=mix(tint*.38,pigment.rgb,smoothstep(.13,.9,pigment.a));
-    float lum=dot(base,vec3(.28,.6,.12));
-    float dye=smoothstep(.65,.73,abs(du)*9.);
-    base=mix(base,tint*lum*1.81,.77+.1*dye);
-    float fold=sin(97.*restP.x+restP.z*5.+1.4*sin(17.*restP.z));
-    base*=1.07+.07*fold;
-   }else if(part<2.5){
-    float tinting=texture2D(faces,(vec2(.34,.435)+.05*sin(restP.xz*28.)+portrait.xy)*vec2(.25,.5)).r;
-    base=skin*(.76+.39*tinting+.05*sin(61.*restP.z+restP.x*18.));
-   }else if(part<3.5)base=vec3(.084,.03,.011);
-   else if(part<4.5){
-    vec2 uv=vMapUv;
-    float lip=length((uv-vec2(.5,.298))*vec2(8.,39.));
-    float eye=length((vec2(abs(uv.x-.5),uv.y)-vec2(.135,.59))*vec2(11.,24.));
-    uv.y+=.058*blink*(1.-smoothstep(.45,1.12,eye));
-    uv=clamp(uv,vec2(.172,.03),vec2(.828,.98));
-    vec3 scan=texture2D(faces,(uv+portrait.xy)*vec2(.25,.5)).rgb;
-    float mask=(1.-smoothstep(-.087,-.037,restP.y))*(1.-smoothstep(.25,.35,abs(uv.x-.5)));
-    base=mix(skin,scan,mask);
-    base*=1.-.79*(1.-smoothstep(.01,.09+speech*.48,lip))*mask;
-    base=mix(base,hair,smoothstep(.049,.09,restP.y)*smoothstep(1.54,1.62,restP.z));
-   }else if(part<5.5){
-    float angle=atan(restP.x,.012-restP.y);
-    float lock=angle*36.+restP.z*117.+sin(angle*9.+restP.z*54.)*3.;
-    base=hair*(.995+.3*sin(lock)+.19*sin(lock*3.7)+.12*sin(lock*8.6));
-   }else base=mix(tint,vec3(.92,.46,.09),.76);
-   diffuseColor.rgb*=base*1.19;
-  `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=part>3.5&&part<4.5?.63:part>4.5?.51:.85;
-  `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-    totalEmissiveRadiance+=base*(part>1.5?.084:.052)+vec3(.15,.082,.026)*edge*max(0.,normal.y-normal.x*.55);
-  `)
- }
+ body.bind(new T.Skeleton(bones))
+ body.boundingSphere=new T.Sphere(new T.Vector3(0,0,.9),1.21)
+ costume(body,face,tone,wrap)
  root.add(body);body.rotation.x=-Math.PI/2;body.receiveShadow=body.castShadow=true
  return bones
 }
-const colors=[0xffe1ba,0xb75b2e,0xe9a75d,0x266f88,0x932821,0xfaeacb,0x506f6e,0x566039,0x964b53]
-export function citizens(scene,parts,front,back,routes,rand,portraits){
+const colors=[
+ [0xe8cfac,0x8a4734],[0x9a4935,0xc17a46],[0xd3a069,0x8a5839],
+ [0x496675,0x779597],[0x863935,0x5c2f27],[0xf0dfbf,0xc6ae89],
+ [0x617973,0x3b575c],[0x717352,0x50543b],[0x9a6055,0xd5a878]]
+const speakers=[[0x9b9eaa,0x5084a6],[0x71383b,0x50282c],[0xb8844d,0x765432],
+ [0x48727a,0x8da6a0],[0xa3564e,0x783c40],[0xe6d2ac,0x985a36]]
+export function citizens(scene,parts,routes,rand,castData){
+ const geo=decodeCast(castData)
  let residents=[...parts.filter(m=>m.userData.person),...chatResidents()],all=[];const perform=marketJobs(scene,parts)
  const shade=new T.MeshBasicMaterial({transparent:true,depthWrite:false,color:0x241022,opacity:.85})
  shade.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=pow(max(0.,1.-length(vUv-.5)*2.),1.7);\n#include <opaque_fragment>')}
@@ -108,9 +34,10 @@ export function citizens(scene,parts,front,back,routes,rand,portraits){
  let total=46
  for(let i=0;i<total+residents.length;i++){
  let old=residents[i-total],k=old?old.userData.person.kind:[0,1,2,0,1,2,2,1,0,2,0,1,1,0,2,1,2,0,2][i%19]
- const root=new T.Group(),body=new T.SkinnedMesh(geo[k],new T.MeshStandardMaterial({map:front,side:T.DoubleSide,roughness:.82}))
  const face=roles[old?.name]??(old?.chat ? [[4,1],[2,6],[7,3]][old.group][old.side<0?0:1] : (k===1?4:0)+(i*3+Math.floor(i/3))%4)
- const bones=cast(body,root,k,front,back,old?.chat?[0x4585a4,0x973022,0x936427,0x356876,0x935754,0xeddfbf][old.group*2+(old.side>0?1:0)]:colors[(i*7+Math.floor(i/4))%colors.length],i,face,portraits)
+ const root=new T.Group(),body=new T.SkinnedMesh(geo[face],new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.82}))
+ const [tone,wrap]=old?.chat?speakers[old.group*2+(old.side>0?1:0)]:colors[(i*7+Math.floor(i/4))%colors.length]
+ const bones=cast(body,root,face,tone,wrap)
  scene.add(root)
  let shadow=new T.Mesh(circle,shade);shadow.rotation.x=-Math.PI/2;shadow.position.y=.026;root.add(shadow)
  if(old){

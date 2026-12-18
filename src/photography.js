@@ -2,9 +2,9 @@ import * as T from './three.module.js'
 import {height} from './city.js'
 const loader=new T.TextureLoader()
 const load=async path=>{const t=await loader.loadAsync(path);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
-export const assets=Promise.all([load('maps.webp'),load('people.webp'),load('back.webp'),load('olive.webp'),load('market.webp'),fetch('visibility.bin').then(r=>r.arrayBuffer()).then(buf=>{
+export const assets=Promise.all([load('maps.webp'),load('olive.webp'),load('market.webp'),fetch('visibility.bin').then(r=>r.arrayBuffer()).then(buf=>{
  const t=new T.DataTexture(new Uint8Array(buf),640,448,T.RedFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t
-}),load('faces.webp'),load('pottery.webp')])
+}),fetch('cast.bin').then(r=>{if(!r.ok)throw new Error('Character download failed');return r.arrayBuffer()}),load('pottery.webp')])
 export function surfaces(parts,map,market,ao,decoration){
  for(const m of parts){
  const ground=['Floor','Road','Market'].includes(m.name),stall=['Pots','Fruit','Cloth','Bread'].includes(m.name)

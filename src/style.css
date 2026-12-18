@@ -121,7 +121,7 @@ aside .story{display:grid;gap:7px;text-align:left;width:100%;border-top:1px soli
  #guide strong{font-size:15px}
  #guide small{font-size:9px}
 }
-@media(min-width:741px) and (max-width:1020px) and (pointer:coarse){
+@media(min-width:741px) and (max-width:949px), (min-width:741px) and (max-width:1150px) and (pointer:coarse){
  #guide{bottom:calc(5% + 60px);left:auto;right:3.7%}
 }
 @media(max-width:360px){

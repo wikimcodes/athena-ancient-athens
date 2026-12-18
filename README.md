@@ -32,8 +32,10 @@ The route compresses real distances. Building details, dialogue, characters and 
 
 Run `python3 -m http.server 8080 -d docs` and open http://localhost:8080. GitHub Pages serves the prebuilt `docs` directory from `main`.
 
-For an offline copy, run `npm run build -- --offline` and open `Athena.html`. The standalone file includes the meshes, textures and JavaScript.
+Run `npm run build -- --offline` for two standalone copies. Open `Athena.html` for the regular game or `Athena-Demo.html` for the guided demo. Both include the meshes, textures and JavaScript.
 
 The `src` directory contains the game, textures, exported Blender meshes, skeletal poses and baked visibility data. To rebuild, run `npm ci` followed by `npm run build`. Three.js is distributed under the MIT license in THREE-LICENSE.txt.
 
-The optional Blender source script in `tools/citizens.py` builds the skinned character meshes and samples the walk cycle. It exports `src/rig.json`. The browser applies the facial atlas, clothing materials, gestures and hand placement at runtime. The face and ceramic textures are original AI-generated artwork for the reconstruction.
+The 62 residents share eight stylised Blender models. Their facial features, hair and beards are modelled in 3D and follow the head bone. The neck blends into the chest. The game animates eyelids and speech in the character’s local coordinates before applying the skeletal pose.
+
+To regenerate the characters, run `python tools/citizens.py` with Blender’s `bpy` Python module installed. It uses `tools/portraits.py` and writes `src/cast.bin`, `src/rig.json` and a Blender scene in the parent directory. Run `npm test` to check facial alignment through the animation clips and verify quest progression. The ceramic textures are original AI-generated artwork for the reconstruction.
